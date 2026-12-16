@@ -83,6 +83,10 @@ neon-not-arm-stable-fp16: &neon-not-arm-stable-fp16
 neon-not-arm-stable-dotprod: &neon-not-arm-stable-dotprod
   FnCall: [cfg_attr, [{ FnCall: [not, ['target_arch = "arm"']]}, {FnCall: [stable, ['feature = "stdarch_neon_dotprod"', 'since = "1.98.0"']]}]]
 
+# #[cfg_attr(not(target_arch = "arm"), stable(feature = "rdm_intrinsics", since = "1.62.0"))]
+neon-not-arm-stable-rdm: &neon-not-arm-stable-rdm
+  FnCall: [cfg_attr, [{ FnCall: [not, ['target_arch = "arm"']]}, {FnCall: [stable, ['feature = "rdm_intrinsics"', 'since = "1.62.0"']]}]]
+
 # #[cfg_attr(all(test, not(target_env = "msvc"))]
 msvc-disabled: &msvc-disabled
   FnCall: [all, [test, {FnCall: [not, ['target_env = "msvc"']]}]]
@@ -11334,6 +11338,114 @@ intrinsics:
           - "vqrdmulh{neon_type[0].no}"
           - - a
             - FnCall: ["vdup{neon_type[0].N}", [b]]
+
+  - name: "vqrdmlah{neon_type.no}"
+    doc: "Signed saturating rounding doubling multiply accumulate returning high half"
+    arguments: ["a: {neon_type}", "b: {neon_type}", "c: {neon_type}"]
+    return_type: "{neon_type}"
+    attr:
+      - *neon-v8
+      - FnCall: [target_feature, ['enable = "neon,rdm"']]
+      - FnCall: [cfg_attr, [*test-is-arm, {FnCall: [assert_instr, [vqrdmlah]]}]]
+      - FnCall: [cfg_attr, [*neon-target-aarch64-arm64ec, {FnCall: [assert_instr, [sqrdmlah]]}]]
+      - *neon-not-arm-stable-rdm
+      - *neon-cfg-arm-unstable
+    safety: safe
+    types:
+      - int16x4_t
+      - int16x8_t
+      - int32x2_t
+      - int32x4_t
+    compose:
+      - LLVMLink:
+          name: "vqrdmlah{neon_type.no}"
+          links:
+            - link: "llvm.arm.neon.vqrdmlah.{neon_type}"
+              arch: arm
+            - link: "llvm.aarch64.neon.sqrdmlah.{neon_type}"
+              arch: aarch64,arm64ec
+
+  - name: "vqrdmlah{type[0]}"
+    doc: "Signed saturating rounding doubling multiply accumulate returning high half"
+    arguments: ["a: {type[1]}", "b: {type[2]}", "c: {neon_type[3]}"]
+    return_type: "{neon_type[1]}"
+    attr:
+      - *neon-v8
+      - FnCall: [target_feature, ['enable = "neon,rdm"']]
+      - FnCall: [cfg_attr, [*test-is-arm, {FnCall: [assert_instr, [vqrdmlah, 'LANE = 1']]}]]
+      - FnCall: [cfg_attr, [*neon-target-aarch64-arm64ec, {FnCall: [assert_instr, [sqrdmlah, 'LANE = 1']]}]]
+      - FnCall: [rustc_legacy_const_generics, ['3']]
+      - *neon-not-arm-stable-rdm
+      - *neon-cfg-arm-unstable
+    static_defs: ['const LANE: i32']
+    safety: safe
+    types:
+      - [_lane_s16, int16x4_t, int16x4_t, int16x4_t, '2']
+      - [_laneq_s16, int16x4_t, int16x4_t, int16x8_t, '3']
+      - [q_lane_s16, int16x8_t, int16x8_t, int16x4_t, '2']
+      - [q_laneq_s16, int16x8_t, int16x8_t, int16x8_t, '3']
+      - [_lane_s32, int32x2_t, int32x2_t, int32x2_t, '1']
+      - [_laneq_s32, int32x2_t, int32x2_t, int32x4_t, '2']
+      - [q_lane_s32, int32x4_t, int32x4_t, int32x2_t, '1']
+      - [q_laneq_s32, int32x4_t, int32x4_t, int32x4_t, '2']
+    compose:
+      - FnCall: [static_assert_uimm_bits!, [LANE, '{type[4]}']]
+      - Let: [c, {FnCall: ['vdup{type[0]}', [c], [LANE]]}]
+      - FnCall: ["vqrdmlah{neon_type[2].no}", [a, b, c]]
+
+  - name: "vqrdmlsh{neon_type.no}"
+    doc: "Signed saturating rounding doubling multiply subtract returning high half"
+    arguments: ["a: {neon_type}", "b: {neon_type}", "c: {neon_type}"]
+    return_type: "{neon_type}"
+    attr:
+      - *neon-v8
+      - FnCall: [target_feature, ['enable = "neon,rdm"']]
+      - FnCall: [cfg_attr, [*test-is-arm, {FnCall: [assert_instr, [vqrdmlsh]]}]]
+      - FnCall: [cfg_attr, [*neon-target-aarch64-arm64ec, {FnCall: [assert_instr, [sqrdmlsh]]}]]
+      - *neon-not-arm-stable-rdm
+      - *neon-cfg-arm-unstable
+    safety: safe
+    types:
+      - int16x4_t
+      - int16x8_t
+      - int32x2_t
+      - int32x4_t
+    compose:
+      - LLVMLink:
+          name: "vqrdmlsh{neon_type.no}"
+          links:
+            - link: "llvm.arm.neon.vqrdmlsh.{neon_type}"
+              arch: arm
+            - link: "llvm.aarch64.neon.sqrdmlsh.{neon_type}"
+              arch: aarch64,arm64ec
+
+  - name: "vqrdmlsh{type[0]}"
+    doc: "Signed saturating rounding doubling multiply subtract returning high half"
+    arguments: ["a: {neon_type[1]}", "b: {neon_type[2]}", "c: {neon_type[3]}"]
+    return_type: "{neon_type[1]}"
+    attr:
+      - *neon-v8
+      - FnCall: [target_feature, ['enable = "neon,rdm"']]
+      - FnCall: [cfg_attr, [*test-is-arm, {FnCall: [assert_instr, [vqrdmlsh, 'LANE = 1']]}]]
+      - FnCall: [cfg_attr, [*neon-target-aarch64-arm64ec, {FnCall: [assert_instr, [sqrdmlsh, 'LANE = 1']]}]]
+      - FnCall: [rustc_legacy_const_generics, ['3']]
+      - *neon-not-arm-stable-rdm
+      - *neon-cfg-arm-unstable
+    static_defs: ['const LANE: i32']
+    safety: safe
+    types:
+      - [_lane_s16, int16x4_t, int16x4_t, int16x4_t, '2']
+      - [_laneq_s16, int16x4_t, int16x4_t, int16x8_t, '3']
+      - [q_lane_s16, int16x8_t, int16x8_t, int16x4_t, '2']
+      - [q_laneq_s16, int16x8_t, int16x8_t, int16x8_t, '3']
+      - [_lane_s32, int32x2_t, int32x2_t, int32x2_t, '1']
+      - [_laneq_s32, int32x2_t, int32x2_t, int32x4_t, '2']
+      - [q_lane_s32, int32x4_t, int32x4_t, int32x2_t, '1']
+      - [q_laneq_s32, int32x4_t, int32x4_t, int32x4_t, '2']
+    compose:
+      - FnCall: [static_assert_uimm_bits!, [LANE, '{type[4]}']]
+      - Let: [c, {FnCall: ['vdup{type[0]}', [c], [LANE]]}]
+      - FnCall: ["vqrdmlsh{neon_type[2].no}", [a, b, c]]
 
   - name: "vclt{neon_type[0].no}"
     doc: "Floating-point compare less than"
