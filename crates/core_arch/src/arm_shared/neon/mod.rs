@@ -5419,6 +5419,525 @@ mod tests {
         assert_eq!(__crc32d(u32::MAX, u64::MAX), 3736805603);
         assert_eq!(__crc32cd(u32::MAX, u64::MAX), 3080238136);
     }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmull_high_s8() {
+        let a = i8x16::new(0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, -1, -2, -3, -4);
+        let b = i8x16::new(0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 4, 5, 2, 3, 4, 5);
+        let e = i16x8::new(2, 6, 12, 20, -2, -6, -12, -20);
+        let r = i16x8::from(vmull_high_s8(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmull_high_s16() {
+        let a = i16x8::new(0, 0, 0, 0, 1, 2, -3, -4);
+        let b = i16x8::new(0, 0, 0, 0, 2, 3, 4, 5);
+        let e = i32x4::new(2, 6, -12, -20);
+        let r = i32x4::from(vmull_high_s16(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmull_high_s32() {
+        let a = i32x4::new(0, 0, 2, -3);
+        let b = i32x4::new(0, 0, 4, 5);
+        let e = i64x2::new(8, -15);
+        let r = i64x2::from(vmull_high_s32(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmull_high_u8() {
+        let a = u8x16::new(0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8);
+        let b = u8x16::new(0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 4, 5, 6, 7, 8, 9);
+        let e = u16x8::new(2, 6, 12, 20, 30, 42, 56, 72);
+        let r = u16x8::from(vmull_high_u8(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmull_high_u16() {
+        let a = u16x8::new(0, 0, 0, 0, 1, 2, 3, 4);
+        let b = u16x8::new(0, 0, 0, 0, 2, 3, 4, 5);
+        let e = u32x4::new(2, 6, 12, 20);
+        let r = u32x4::from(vmull_high_u16(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmull_high_u32() {
+        let a = u32x4::new(0, 0, 2, 3);
+        let b = u32x4::new(0, 0, 4, 5);
+        let e = u64x2::new(8, 15);
+        let r = u64x2::from(vmull_high_u32(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmull_high_p8() {
+        let a = p8x16::new(0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8);
+        let b = p8x16::new(0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 4, 5, 6, 7, 8, 9);
+        let e = u16x8::new(2, 6, 12, 20, 30, 26, 56, 72);
+        let r: u16x8 = transmute(vmull_high_p8(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmull_high_n_s16() {
+        let a = i16x8::new(0, 0, 0, 0, 1, 2, -3, -4);
+        let e = i32x4::new(3, 6, -9, -12);
+        let r = i32x4::from(vmull_high_n_s16(a.into(), 3));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmull_high_n_s32() {
+        let a = i32x4::new(0, 0, 2, -3);
+        let e = i64x2::new(8, -12);
+        let r = i64x2::from(vmull_high_n_s32(a.into(), 4));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmull_high_n_u16() {
+        let a = u16x8::new(0, 0, 0, 0, 1, 2, 3, 4);
+        let e = u32x4::new(3, 6, 9, 12);
+        let r = u32x4::from(vmull_high_n_u16(a.into(), 3));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmull_high_n_u32() {
+        let a = u32x4::new(0, 0, 2, 3);
+        let e = u64x2::new(8, 12);
+        let r = u64x2::from(vmull_high_n_u32(a.into(), 4));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmull_high_lane_s16() {
+        let a = i16x8::new(0, 0, 0, 0, 1, 2, -3, -4);
+        let b = i16x4::new(10, 3, 20, 30);
+        let e = i32x4::new(3, 6, -9, -12);
+        let r = i32x4::from(vmull_high_lane_s16::<1>(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmull_high_laneq_s16() {
+        let a = i16x8::new(0, 0, 0, 0, 1, 2, -3, -4);
+        let b = i16x8::new(10, 3, 20, 30, 40, 50, 60, 70);
+        let e = i32x4::new(3, 6, -9, -12);
+        let r = i32x4::from(vmull_high_laneq_s16::<1>(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmull_high_lane_s32() {
+        let a = i32x4::new(0, 0, 2, -3);
+        let b = i32x2::new(10, 4);
+        let e = i64x2::new(8, -12);
+        let r = i64x2::from(vmull_high_lane_s32::<1>(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmull_high_laneq_s32() {
+        let a = i32x4::new(0, 0, 2, -3);
+        let b = i32x4::new(10, 4, 20, 30);
+        let e = i64x2::new(8, -12);
+        let r = i64x2::from(vmull_high_laneq_s32::<1>(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmull_high_lane_u16() {
+        let a = u16x8::new(0, 0, 0, 0, 1, 2, 3, 4);
+        let b = u16x4::new(10, 3, 20, 30);
+        let e = u32x4::new(3, 6, 9, 12);
+        let r = u32x4::from(vmull_high_lane_u16::<1>(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmull_high_laneq_u16() {
+        let a = u16x8::new(0, 0, 0, 0, 1, 2, 3, 4);
+        let b = u16x8::new(10, 3, 20, 30, 40, 50, 60, 70);
+        let e = u32x4::new(3, 6, 9, 12);
+        let r = u32x4::from(vmull_high_laneq_u16::<1>(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmull_high_lane_u32() {
+        let a = u32x4::new(0, 0, 2, 3);
+        let b = u32x2::new(10, 4);
+        let e = u64x2::new(8, 12);
+        let r = u64x2::from(vmull_high_lane_u32::<1>(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmull_high_laneq_u32() {
+        let a = u32x4::new(0, 0, 2, 3);
+        let b = u32x4::new(10, 4, 20, 30);
+        let e = u64x2::new(8, 12);
+        let r = u64x2::from(vmull_high_laneq_u32::<1>(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlal_high_s8() {
+        let a = i16x8::new(10, 10, 10, 10, 10, 10, 10, 10);
+        let b = i8x16::new(0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, -1, -2, -3, -4);
+        let c = i8x16::new(0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 4, 5, 2, 3, 4, 5);
+        let e = i16x8::new(12, 16, 22, 30, 8, 4, -2, -10);
+        let r = i16x8::from(vmlal_high_s8(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlal_high_s16() {
+        let a = i32x4::new(10, 10, 10, 10);
+        let b = i16x8::new(0, 0, 0, 0, 1, 2, -3, -4);
+        let c = i16x8::new(0, 0, 0, 0, 2, 3, 4, 5);
+        let e = i32x4::new(12, 16, -2, -10);
+        let r = i32x4::from(vmlal_high_s16(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlal_high_s32() {
+        let a = i64x2::new(10, 10);
+        let b = i32x4::new(0, 0, 2, -3);
+        let c = i32x4::new(0, 0, 4, 5);
+        let e = i64x2::new(18, -5);
+        let r = i64x2::from(vmlal_high_s32(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlal_high_u8() {
+        let a = u16x8::new(10, 10, 10, 10, 10, 10, 10, 10);
+        let b = u8x16::new(0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8);
+        let c = u8x16::new(0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 4, 5, 6, 7, 8, 9);
+        let e = u16x8::new(12, 16, 22, 30, 40, 52, 66, 82);
+        let r = u16x8::from(vmlal_high_u8(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlal_high_u16() {
+        let a = u32x4::new(10, 10, 10, 10);
+        let b = u16x8::new(0, 0, 0, 0, 1, 2, 3, 4);
+        let c = u16x8::new(0, 0, 0, 0, 2, 3, 4, 5);
+        let e = u32x4::new(12, 16, 22, 30);
+        let r = u32x4::from(vmlal_high_u16(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlal_high_u32() {
+        let a = u64x2::new(10, 10);
+        let b = u32x4::new(0, 0, 2, 3);
+        let c = u32x4::new(0, 0, 4, 5);
+        let e = u64x2::new(18, 25);
+        let r = u64x2::from(vmlal_high_u32(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlal_high_n_s16() {
+        let a = i32x4::new(10, 10, 10, 10);
+        let b = i16x8::new(0, 0, 0, 0, 1, 2, -3, -4);
+        let e = i32x4::new(13, 16, 1, -2);
+        let r = i32x4::from(vmlal_high_n_s16(a.into(), b.into(), 3));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlal_high_n_s32() {
+        let a = i64x2::new(10, 10);
+        let b = i32x4::new(0, 0, 2, -3);
+        let e = i64x2::new(18, -2);
+        let r = i64x2::from(vmlal_high_n_s32(a.into(), b.into(), 4));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlal_high_n_u16() {
+        let a = u32x4::new(10, 10, 10, 10);
+        let b = u16x8::new(0, 0, 0, 0, 1, 2, 3, 4);
+        let e = u32x4::new(13, 16, 19, 22);
+        let r = u32x4::from(vmlal_high_n_u16(a.into(), b.into(), 3));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlal_high_n_u32() {
+        let a = u64x2::new(10, 10);
+        let b = u32x4::new(0, 0, 2, 3);
+        let e = u64x2::new(18, 22);
+        let r = u64x2::from(vmlal_high_n_u32(a.into(), b.into(), 4));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlal_high_lane_s16() {
+        let a = i32x4::new(10, 10, 10, 10);
+        let b = i16x8::new(0, 0, 0, 0, 1, 2, -3, -4);
+        let c = i16x4::new(10, 3, 20, 30);
+        let e = i32x4::new(13, 16, 1, -2);
+        let r = i32x4::from(vmlal_high_lane_s16::<1>(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlal_high_laneq_s16() {
+        let a = i32x4::new(10, 10, 10, 10);
+        let b = i16x8::new(0, 0, 0, 0, 1, 2, -3, -4);
+        let c = i16x8::new(10, 3, 20, 30, 40, 50, 60, 70);
+        let e = i32x4::new(13, 16, 1, -2);
+        let r = i32x4::from(vmlal_high_laneq_s16::<1>(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlal_high_lane_s32() {
+        let a = i64x2::new(10, 10);
+        let b = i32x4::new(0, 0, 2, -3);
+        let c = i32x2::new(10, 4);
+        let e = i64x2::new(18, -2);
+        let r = i64x2::from(vmlal_high_lane_s32::<1>(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlal_high_laneq_s32() {
+        let a = i64x2::new(10, 10);
+        let b = i32x4::new(0, 0, 2, -3);
+        let c = i32x4::new(10, 4, 20, 30);
+        let e = i64x2::new(18, -2);
+        let r = i64x2::from(vmlal_high_laneq_s32::<1>(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlal_high_lane_u16() {
+        let a = u32x4::new(10, 10, 10, 10);
+        let b = u16x8::new(0, 0, 0, 0, 1, 2, 3, 4);
+        let c = u16x4::new(10, 3, 20, 30);
+        let e = u32x4::new(13, 16, 19, 22);
+        let r = u32x4::from(vmlal_high_lane_u16::<1>(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlal_high_laneq_u16() {
+        let a = u32x4::new(10, 10, 10, 10);
+        let b = u16x8::new(0, 0, 0, 0, 1, 2, 3, 4);
+        let c = u16x8::new(10, 3, 20, 30, 40, 50, 60, 70);
+        let e = u32x4::new(13, 16, 19, 22);
+        let r = u32x4::from(vmlal_high_laneq_u16::<1>(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlal_high_lane_u32() {
+        let a = u64x2::new(10, 10);
+        let b = u32x4::new(0, 0, 2, 3);
+        let c = u32x2::new(10, 4);
+        let e = u64x2::new(18, 22);
+        let r = u64x2::from(vmlal_high_lane_u32::<1>(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlal_high_laneq_u32() {
+        let a = u64x2::new(10, 10);
+        let b = u32x4::new(0, 0, 2, 3);
+        let c = u32x4::new(10, 4, 20, 30);
+        let e = u64x2::new(18, 22);
+        let r = u64x2::from(vmlal_high_laneq_u32::<1>(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlsl_high_s8() {
+        let a = i16x8::new(100, 100, 100, 100, 100, 100, 100, 100);
+        let b = i8x16::new(0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, -1, -2, -3, -4);
+        let c = i8x16::new(0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 4, 5, 2, 3, 4, 5);
+        let e = i16x8::new(98, 94, 88, 80, 102, 106, 112, 120);
+        let r = i16x8::from(vmlsl_high_s8(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlsl_high_s16() {
+        let a = i32x4::new(100, 100, 100, 100);
+        let b = i16x8::new(0, 0, 0, 0, 1, 2, -3, -4);
+        let c = i16x8::new(0, 0, 0, 0, 2, 3, 4, 5);
+        let e = i32x4::new(98, 94, 112, 120);
+        let r = i32x4::from(vmlsl_high_s16(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlsl_high_s32() {
+        let a = i64x2::new(100, 100);
+        let b = i32x4::new(0, 0, 2, -3);
+        let c = i32x4::new(0, 0, 4, 5);
+        let e = i64x2::new(92, 115);
+        let r = i64x2::from(vmlsl_high_s32(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlsl_high_u8() {
+        let a = u16x8::new(100, 100, 100, 100, 100, 100, 100, 100);
+        let b = u8x16::new(0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8);
+        let c = u8x16::new(0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 4, 5, 6, 7, 8, 9);
+        let e = u16x8::new(98, 94, 88, 80, 70, 58, 44, 28);
+        let r = u16x8::from(vmlsl_high_u8(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlsl_high_u16() {
+        let a = u32x4::new(100, 100, 100, 100);
+        let b = u16x8::new(0, 0, 0, 0, 1, 2, 3, 4);
+        let c = u16x8::new(0, 0, 0, 0, 2, 3, 4, 5);
+        let e = u32x4::new(98, 94, 88, 80);
+        let r = u32x4::from(vmlsl_high_u16(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlsl_high_u32() {
+        let a = u64x2::new(100, 100);
+        let b = u32x4::new(0, 0, 2, 3);
+        let c = u32x4::new(0, 0, 4, 5);
+        let e = u64x2::new(92, 85);
+        let r = u64x2::from(vmlsl_high_u32(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlsl_high_n_s16() {
+        let a = i32x4::new(100, 100, 100, 100);
+        let b = i16x8::new(0, 0, 0, 0, 1, 2, -3, -4);
+        let e = i32x4::new(97, 94, 109, 112);
+        let r = i32x4::from(vmlsl_high_n_s16(a.into(), b.into(), 3));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlsl_high_n_s32() {
+        let a = i64x2::new(100, 100);
+        let b = i32x4::new(0, 0, 2, -3);
+        let e = i64x2::new(92, 112);
+        let r = i64x2::from(vmlsl_high_n_s32(a.into(), b.into(), 4));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlsl_high_n_u16() {
+        let a = u32x4::new(100, 100, 100, 100);
+        let b = u16x8::new(0, 0, 0, 0, 1, 2, 3, 4);
+        let e = u32x4::new(97, 94, 91, 88);
+        let r = u32x4::from(vmlsl_high_n_u16(a.into(), b.into(), 3));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlsl_high_n_u32() {
+        let a = u64x2::new(100, 100);
+        let b = u32x4::new(0, 0, 2, 3);
+        let e = u64x2::new(92, 88);
+        let r = u64x2::from(vmlsl_high_n_u32(a.into(), b.into(), 4));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlsl_high_lane_s16() {
+        let a = i32x4::new(100, 100, 100, 100);
+        let b = i16x8::new(0, 0, 0, 0, 1, 2, -3, -4);
+        let c = i16x4::new(10, 3, 20, 30);
+        let e = i32x4::new(97, 94, 109, 112);
+        let r = i32x4::from(vmlsl_high_lane_s16::<1>(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlsl_high_laneq_s16() {
+        let a = i32x4::new(100, 100, 100, 100);
+        let b = i16x8::new(0, 0, 0, 0, 1, 2, -3, -4);
+        let c = i16x8::new(10, 3, 20, 30, 40, 50, 60, 70);
+        let e = i32x4::new(97, 94, 109, 112);
+        let r = i32x4::from(vmlsl_high_laneq_s16::<1>(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlsl_high_lane_s32() {
+        let a = i64x2::new(100, 100);
+        let b = i32x4::new(0, 0, 2, -3);
+        let c = i32x2::new(10, 4);
+        let e = i64x2::new(92, 112);
+        let r = i64x2::from(vmlsl_high_lane_s32::<1>(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlsl_high_laneq_s32() {
+        let a = i64x2::new(100, 100);
+        let b = i32x4::new(0, 0, 2, -3);
+        let c = i32x4::new(10, 4, 20, 30);
+        let e = i64x2::new(92, 112);
+        let r = i64x2::from(vmlsl_high_laneq_s32::<1>(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlsl_high_lane_u16() {
+        let a = u32x4::new(100, 100, 100, 100);
+        let b = u16x8::new(0, 0, 0, 0, 1, 2, 3, 4);
+        let c = u16x4::new(10, 3, 20, 30);
+        let e = u32x4::new(97, 94, 91, 88);
+        let r = u32x4::from(vmlsl_high_lane_u16::<1>(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlsl_high_laneq_u16() {
+        let a = u32x4::new(100, 100, 100, 100);
+        let b = u16x8::new(0, 0, 0, 0, 1, 2, 3, 4);
+        let c = u16x8::new(10, 3, 20, 30, 40, 50, 60, 70);
+        let e = u32x4::new(97, 94, 91, 88);
+        let r = u32x4::from(vmlsl_high_laneq_u16::<1>(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlsl_high_lane_u32() {
+        let a = u64x2::new(100, 100);
+        let b = u32x4::new(0, 0, 2, 3);
+        let c = u32x2::new(10, 4);
+        let e = u64x2::new(92, 88);
+        let r = u64x2::from(vmlsl_high_lane_u32::<1>(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmlsl_high_laneq_u32() {
+        let a = u64x2::new(100, 100);
+        let b = u32x4::new(0, 0, 2, 3);
+        let c = u32x4::new(10, 4, 20, 30);
+        let e = u64x2::new(92, 88);
+        let r = u64x2::from(vmlsl_high_laneq_u32::<1>(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
 }
 
 #[cfg(all(test, target_arch = "arm"))]
