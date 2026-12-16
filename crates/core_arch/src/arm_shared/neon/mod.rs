@@ -5419,6 +5419,290 @@ mod tests {
         assert_eq!(__crc32d(u32::MAX, u64::MAX), 3736805603);
         assert_eq!(__crc32cd(u32::MAX, u64::MAX), 3080238136);
     }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmull_high_s16() {
+        let a = i16x8::new(0, 0, 0, 0, 1, 2, -3, -4);
+        let b = i16x8::new(0, 0, 0, 0, 2, 3, 4, 5);
+        let e = i32x4::new(4, 12, -24, -40);
+        let r = i32x4::from(vqdmull_high_s16(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmull_high_s32() {
+        let a = i32x4::new(0, 0, 2, -3);
+        let b = i32x4::new(0, 0, 4, 5);
+        let e = i64x2::new(16, -30);
+        let r = i64x2::from(vqdmull_high_s32(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmull_high_n_s16() {
+        let a = i16x8::new(0, 0, 0, 0, 1, 2, -3, -4);
+        let e = i32x4::new(6, 12, -18, -24);
+        let r = i32x4::from(vqdmull_high_n_s16(a.into(), 3));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmull_high_n_s32() {
+        let a = i32x4::new(0, 0, 2, -3);
+        let e = i64x2::new(16, -24);
+        let r = i64x2::from(vqdmull_high_n_s32(a.into(), 4));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmull_high_lane_s16() {
+        let a = i16x8::new(0, 0, 0, 0, 1, 2, -3, -4);
+        let b = i16x4::new(10, 20, 3, 30);
+        let e = i32x4::new(6, 12, -18, -24);
+        let r = i32x4::from(vqdmull_high_lane_s16::<2>(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmull_high_laneq_s16() {
+        let a = i16x8::new(0, 0, 0, 0, 1, 2, -3, -4);
+        let b = i16x8::new(10, 20, 30, 40, 3, 50, 60, 70);
+        let e = i32x4::new(6, 12, -18, -24);
+        let r = i32x4::from(vqdmull_high_laneq_s16::<4>(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmull_high_lane_s32() {
+        let a = i32x4::new(0, 0, 2, -3);
+        let b = i32x2::new(10, 4);
+        let e = i64x2::new(16, -24);
+        let r = i64x2::from(vqdmull_high_lane_s32::<1>(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmull_high_laneq_s32() {
+        let a = i32x4::new(0, 0, 2, -3);
+        let b = i32x4::new(10, 20, 4, 30);
+        let e = i64x2::new(16, -24);
+        let r = i64x2::from(vqdmull_high_laneq_s32::<2>(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmull_laneq_s16() {
+        let a = i16x4::new(1, 2, -3, -4);
+        let b = i16x8::new(10, 20, 30, 40, 3, 50, 60, 70);
+        let e = i32x4::new(6, 12, -18, -24);
+        let r = i32x4::from(vqdmull_laneq_s16::<4>(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmull_laneq_s32() {
+        let a = i32x2::new(2, -3);
+        let b = i32x4::new(10, 20, 4, 30);
+        let e = i64x2::new(16, -24);
+        let r = i64x2::from(vqdmull_laneq_s32::<2>(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmlal_high_s16() {
+        let a = i32x4::new(10, 10, 10, 10);
+        let b = i16x8::new(0, 0, 0, 0, 1, 2, -3, -4);
+        let c = i16x8::new(0, 0, 0, 0, 2, 3, 4, 5);
+        let e = i32x4::new(14, 22, -14, -30);
+        let r = i32x4::from(vqdmlal_high_s16(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmlal_high_s32() {
+        let a = i64x2::new(10, 10);
+        let b = i32x4::new(0, 0, 2, -3);
+        let c = i32x4::new(0, 0, 4, 5);
+        let e = i64x2::new(26, -20);
+        let r = i64x2::from(vqdmlal_high_s32(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmlal_high_n_s16() {
+        let a = i32x4::new(10, 10, 10, 10);
+        let b = i16x8::new(0, 0, 0, 0, 1, 2, -3, -4);
+        let e = i32x4::new(16, 22, -8, -14);
+        let r = i32x4::from(vqdmlal_high_n_s16(a.into(), b.into(), 3));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmlal_high_n_s32() {
+        let a = i64x2::new(10, 10);
+        let b = i32x4::new(0, 0, 2, -3);
+        let e = i64x2::new(26, -14);
+        let r = i64x2::from(vqdmlal_high_n_s32(a.into(), b.into(), 4));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmlal_high_lane_s16() {
+        let a = i32x4::new(10, 10, 10, 10);
+        let b = i16x8::new(0, 0, 0, 0, 1, 2, -3, -4);
+        let c = i16x4::new(10, 3, 20, 30);
+        let e = i32x4::new(16, 22, -8, -14);
+        let r = i32x4::from(vqdmlal_high_lane_s16::<1>(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmlal_high_laneq_s16() {
+        let a = i32x4::new(10, 10, 10, 10);
+        let b = i16x8::new(0, 0, 0, 0, 1, 2, -3, -4);
+        let c = i16x8::new(10, 3, 20, 30, 40, 50, 60, 70);
+        let e = i32x4::new(16, 22, -8, -14);
+        let r = i32x4::from(vqdmlal_high_laneq_s16::<1>(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmlal_high_lane_s32() {
+        let a = i64x2::new(10, 10);
+        let b = i32x4::new(0, 0, 2, -3);
+        let c = i32x2::new(10, 4);
+        let e = i64x2::new(26, -14);
+        let r = i64x2::from(vqdmlal_high_lane_s32::<1>(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmlal_high_laneq_s32() {
+        let a = i64x2::new(10, 10);
+        let b = i32x4::new(0, 0, 2, -3);
+        let c = i32x4::new(10, 4, 20, 30);
+        let e = i64x2::new(26, -14);
+        let r = i64x2::from(vqdmlal_high_laneq_s32::<1>(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmlal_laneq_s16() {
+        let a = i32x4::new(10, 10, 10, 10);
+        let b = i16x4::new(1, 2, -3, -4);
+        let c = i16x8::new(10, 20, 3, 30, 40, 50, 60, 70);
+        let e = i32x4::new(16, 22, -8, -14);
+        let r = i32x4::from(vqdmlal_laneq_s16::<2>(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmlal_laneq_s32() {
+        let a = i64x2::new(10, 10);
+        let b = i32x2::new(2, -3);
+        let c = i32x4::new(10, 4, 20, 30);
+        let e = i64x2::new(26, -14);
+        let r = i64x2::from(vqdmlal_laneq_s32::<1>(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmlsl_high_s16() {
+        let a = i32x4::new(100, 100, 100, 100);
+        let b = i16x8::new(0, 0, 0, 0, 1, 2, -3, -4);
+        let c = i16x8::new(0, 0, 0, 0, 2, 3, 4, 5);
+        let e = i32x4::new(96, 88, 124, 140);
+        let r = i32x4::from(vqdmlsl_high_s16(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmlsl_high_s32() {
+        let a = i64x2::new(100, 100);
+        let b = i32x4::new(0, 0, 2, -3);
+        let c = i32x4::new(0, 0, 4, 5);
+        let e = i64x2::new(84, 130);
+        let r = i64x2::from(vqdmlsl_high_s32(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmlsl_high_n_s16() {
+        let a = i32x4::new(100, 100, 100, 100);
+        let b = i16x8::new(0, 0, 0, 0, 1, 2, -3, -4);
+        let e = i32x4::new(94, 88, 118, 124);
+        let r = i32x4::from(vqdmlsl_high_n_s16(a.into(), b.into(), 3));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmlsl_high_n_s32() {
+        let a = i64x2::new(100, 100);
+        let b = i32x4::new(0, 0, 2, -3);
+        let e = i64x2::new(84, 124);
+        let r = i64x2::from(vqdmlsl_high_n_s32(a.into(), b.into(), 4));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmlsl_high_lane_s16() {
+        let a = i32x4::new(100, 100, 100, 100);
+        let b = i16x8::new(0, 0, 0, 0, 1, 2, -3, -4);
+        let c = i16x4::new(10, 3, 20, 30);
+        let e = i32x4::new(94, 88, 118, 124);
+        let r = i32x4::from(vqdmlsl_high_lane_s16::<1>(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmlsl_high_laneq_s16() {
+        let a = i32x4::new(100, 100, 100, 100);
+        let b = i16x8::new(0, 0, 0, 0, 1, 2, -3, -4);
+        let c = i16x8::new(10, 3, 20, 30, 40, 50, 60, 70);
+        let e = i32x4::new(94, 88, 118, 124);
+        let r = i32x4::from(vqdmlsl_high_laneq_s16::<1>(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmlsl_high_lane_s32() {
+        let a = i64x2::new(100, 100);
+        let b = i32x4::new(0, 0, 2, -3);
+        let c = i32x2::new(10, 4);
+        let e = i64x2::new(84, 124);
+        let r = i64x2::from(vqdmlsl_high_lane_s32::<1>(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmlsl_high_laneq_s32() {
+        let a = i64x2::new(100, 100);
+        let b = i32x4::new(0, 0, 2, -3);
+        let c = i32x4::new(10, 4, 20, 30);
+        let e = i64x2::new(84, 124);
+        let r = i64x2::from(vqdmlsl_high_laneq_s32::<1>(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmlsl_laneq_s16() {
+        let a = i32x4::new(100, 100, 100, 100);
+        let b = i16x4::new(1, 2, -3, -4);
+        let c = i16x8::new(10, 20, 3, 30, 40, 50, 60, 70);
+        let e = i32x4::new(94, 88, 118, 124);
+        let r = i32x4::from(vqdmlsl_laneq_s16::<2>(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vqdmlsl_laneq_s32() {
+        let a = i64x2::new(100, 100);
+        let b = i32x2::new(2, -3);
+        let c = i32x4::new(10, 4, 20, 30);
+        let e = i64x2::new(84, 124);
+        let r = i64x2::from(vqdmlsl_laneq_s32::<1>(a.into(), b.into(), c.into()));
+        assert_eq!(r, e);
+    }
 }
 
 #[cfg(all(test, target_arch = "arm"))]
