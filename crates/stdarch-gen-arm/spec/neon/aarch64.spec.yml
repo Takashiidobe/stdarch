@@ -7488,27 +7488,6 @@ intrinsics:
       - FnCall: [static_assert_uimm_bits!, [LANE, "{type[4]}"]]
       - FnCall: ["vqrdmulh{type[3]}", [a, {FnCall: ['vget{neon_type[1].lane_nox}', [b], [LANE]]}]]
 
-  - name: "vqrdmlah{neon_type.no}"
-    doc: "Signed saturating rounding doubling multiply accumulate returning high half"
-    arguments: ["a: {neon_type}", "b: {neon_type}", "c: {neon_type}"]
-    return_type: "{neon_type}"
-    attr:
-      - FnCall: [target_feature, ['enable = "rdm"']]
-      - FnCall: [cfg_attr, [test, {FnCall: [assert_instr, [sqrdmlah]]}]]
-      - FnCall: [stable, ['feature = "rdm_intrinsics"', 'since = "1.62.0"']]
-    safety: safe
-    types:
-      - int16x4_t
-      - int16x8_t
-      - int32x2_t
-      - int32x4_t
-    compose:
-      - LLVMLink:
-          name: "vqrdmlah{neon_type.no}"
-          links:
-            - link: "llvm.aarch64.neon.sqrdmlah.{neon_type}"
-              arch: aarch64,arm64ec
-
   - name: "vqrdmlah{type[3]}"
     doc: "Signed saturating rounding doubling multiply accumulate returning high half"
     arguments: ["a: {type[0]}", "b: {type[0]}", "c: {type[0]}"]
@@ -7526,31 +7505,6 @@ intrinsics:
       - Let: [b, "{neon_type[1]}", {FnCall: ["vdup_n_{type[2]}", [b]]}]
       - Let: [c, "{neon_type[1]}", {FnCall: ["vdup_n_{type[2]}", [c]]}]
       - FnCall: ['vget_lane_{type[2]}', [{FnCall: ["vqrdmlah_{type[2]}", [a, b, c]]}], ['0']]
-
-  - name: "vqrdmlah{type[0]}"
-    doc: "Signed saturating rounding doubling multiply accumulate returning high half"
-    arguments: ["a: {type[1]}", "b: {type[2]}", "c: {neon_type[3]}"]
-    return_type: "{neon_type[1]}"
-    attr:
-      - FnCall: [target_feature, ['enable = "rdm"']]
-      - FnCall: [cfg_attr, [test, {FnCall: [assert_instr, [sqrdmlah, 'LANE = 1']]}]]
-      - FnCall: [rustc_legacy_const_generics, ['3']]
-      - FnCall: [stable, ['feature = "rdm_intrinsics"', 'since = "1.62.0"']]
-    static_defs: ['const LANE: i32']
-    safety: safe
-    types:
-      - [_lane_s16, int16x4_t, int16x4_t, int16x4_t, '2']
-      - [_laneq_s16, int16x4_t, int16x4_t, int16x8_t, '3']
-      - [q_lane_s16, int16x8_t, int16x8_t, int16x4_t, '2']
-      - [q_laneq_s16, int16x8_t, int16x8_t, int16x8_t, '3']
-      - [_lane_s32, int32x2_t, int32x2_t, int32x2_t, '1']
-      - [_laneq_s32, int32x2_t, int32x2_t, int32x4_t, '2']
-      - [q_lane_s32, int32x4_t, int32x4_t, int32x2_t, '1']
-      - [q_laneq_s32, int32x4_t, int32x4_t, int32x4_t, '2']
-    compose:
-      - FnCall: [static_assert_uimm_bits!, [LANE, '{type[4]}']]
-      - Let: [c, {FnCall: ['vdup{type[0]}', [c], [LANE]]}]
-      - FnCall: ["vqrdmlah{neon_type[2].no}", [a, b, c]]
 
   - name: "vqrdmlah{type[4]}"
     doc: "Signed saturating rounding doubling multiply accumulate returning high half"
@@ -7572,27 +7526,6 @@ intrinsics:
       - FnCall: [static_assert_uimm_bits!, [LANE, "{type[2]}"]]
       - FnCall: ["vqrdmlah{type[5]}", [a, b, {FnCall: ['vget{neon_type[1].lane_nox}', [c], [LANE]]}]]
 
-  - name: "vqrdmlsh{neon_type.no}"
-    doc: "Signed saturating rounding doubling multiply subtract returning high half"
-    arguments: ["a: {neon_type}", "b: {neon_type}", "c: {neon_type}"]
-    return_type: "{neon_type}"
-    attr:
-      - FnCall: [target_feature, ['enable = "rdm"']]
-      - FnCall: [cfg_attr, [test, {FnCall: [assert_instr, [sqrdmlsh]]}]]
-      - FnCall: [stable, ['feature = "rdm_intrinsics"', 'since = "1.62.0"']]
-    safety: safe
-    types:
-      - int16x4_t
-      - int16x8_t
-      - int32x2_t
-      - int32x4_t
-    compose:
-      - LLVMLink:
-          name: "vqrdmlsh{neon_type.no}"
-          links:
-            - link: "llvm.aarch64.neon.sqrdmlsh.{neon_type}"
-              arch: aarch64,arm64ec
-
   - name: "vqrdmlsh{type[1]}"
     doc: "Signed saturating rounding doubling multiply subtract returning high half"
     arguments: ["a: {type[0]}", "b: {type[0]}", "c: {type[0]}"]
@@ -7610,31 +7543,6 @@ intrinsics:
       - Let: [b, "{neon_type[2]}", {FnCall: ["vdup_n_{type[3]}", [b]]}]
       - Let: [c, "{neon_type[2]}", {FnCall: ["vdup_n_{type[3]}", [c]]}]
       - FnCall: ['vget{neon_type[2].lane_nox}', [{FnCall: ["vqrdmlsh_{type[3]}", [a, b, c]]}], ['0']]
-
-  - name: "vqrdmlsh{type[0]}"
-    doc: "Signed saturating rounding doubling multiply subtract returning high half"
-    arguments: ["a: {neon_type[1]}", "b: {neon_type[2]}", "c: {neon_type[3]}"]
-    return_type: "{neon_type[1]}"
-    attr:
-      - FnCall: [target_feature, ['enable = "rdm"']]
-      - FnCall: [cfg_attr, [test, {FnCall: [assert_instr, [sqrdmlsh, LANE = 1]]}]]
-      - FnCall: [rustc_legacy_const_generics, ['3']]
-      - FnCall: [stable, ['feature = "rdm_intrinsics"', 'since = "1.62.0"']]
-    static_defs: ['const LANE: i32']
-    safety: safe
-    types:
-      - [_lane_s16, int16x4_t, int16x4_t, int16x4_t, '2']
-      - [_laneq_s16, int16x4_t, int16x4_t, int16x8_t, '3']
-      - [q_lane_s16, int16x8_t, int16x8_t, int16x4_t, '2']
-      - [q_laneq_s16, int16x8_t, int16x8_t, int16x8_t, '3']
-      - [_lane_s32, int32x2_t, int32x2_t, int32x2_t, '1']
-      - [_laneq_s32, int32x2_t, int32x2_t, int32x4_t, '2']
-      - [q_lane_s32, int32x4_t, int32x4_t, int32x2_t, '1']
-      - [q_laneq_s32, int32x4_t, int32x4_t, int32x4_t, '2']
-    compose:
-      - FnCall: [static_assert_uimm_bits!, [LANE, '{type[4]}']]
-      - Let: [c, {FnCall: ['vdup{type[0]}', [c], [LANE]]}]
-      - FnCall: ["vqrdmlsh{neon_type[2].no}", [a, b, c]]
 
   - name: "vqrdmlsh{type[3]}"
     doc: "Signed saturating rounding doubling multiply subtract returning high half"
