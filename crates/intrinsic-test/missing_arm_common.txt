@@ -22,12 +22,6 @@ vget_high_p64
 vget_lane_p64
 vget_low_p64
 vgetq_lane_p64
-vmovn_high_s16
-vmovn_high_s32
-vmovn_high_s64
-vmovn_high_u16
-vmovn_high_u32
-vmovn_high_u64
 vmov_n_p64
 vmovq_n_p64
 vmull_high_p64
@@ -318,3 +312,9 @@ vdot_laneq_s32
 vdot_laneq_u32
 vdotq_laneq_s32
 vdotq_laneq_u32
+vmovn_high_s16
+vmovn_high_s32
+vmovn_high_s64
+vmovn_high_u16
+vmovn_high_u32
+vmovn_high_u64

@@ -3435,6 +3435,60 @@ mod tests {
     }
 
     #[simd_test(enable = "neon")]
+    fn test_vmovn_high_s16() {
+        let a = i8x8::new(1, 2, 3, 4, 5, 6, 7, 8);
+        let b = i16x8::new(9, 10, 11, 12, 13, 14, 15, 16);
+        let e = i8x16::new(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16);
+        let r = i8x16::from(vmovn_high_s16(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmovn_high_s32() {
+        let a = i16x4::new(1, 2, 3, 4);
+        let b = i32x4::new(5, 6, 7, 8);
+        let e = i16x8::new(1, 2, 3, 4, 5, 6, 7, 8);
+        let r = i16x8::from(vmovn_high_s32(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmovn_high_s64() {
+        let a = i32x2::new(1, 2);
+        let b = i64x2::new(3, 4);
+        let e = i32x4::new(1, 2, 3, 4);
+        let r = i32x4::from(vmovn_high_s64(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmovn_high_u16() {
+        let a = u8x8::new(1, 2, 3, 4, 5, 6, 7, 8);
+        let b = u16x8::new(9, 10, 11, 12, 13, 14, 15, 16);
+        let e = u8x16::new(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16);
+        let r = u8x16::from(vmovn_high_u16(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmovn_high_u32() {
+        let a = u16x4::new(1, 2, 3, 4);
+        let b = u32x4::new(5, 6, 7, 8);
+        let e = u16x8::new(1, 2, 3, 4, 5, 6, 7, 8);
+        let r = u16x8::from(vmovn_high_u32(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
+    fn test_vmovn_high_u64() {
+        let a = u32x2::new(1, 2);
+        let b = u64x2::new(3, 4);
+        let e = u32x4::new(1, 2, 3, 4);
+        let r = u32x4::from(vmovn_high_u64(a.into(), b.into()));
+        assert_eq!(r, e);
+    }
+
+    #[simd_test(enable = "neon")]
     fn test_vmovl_s8() {
         let e = i16x8::new(1, 2, 3, 4, 5, 6, 7, 8);
         let a = i8x8::new(1, 2, 3, 4, 5, 6, 7, 8);
